@@ -6,22 +6,87 @@ on:
 
 permissions:
   contents: read
-  id-token: write
-  attestations: write
 
 jobs:
+  unit-tests:
+    if: github.event.release.prerelease == false
+    uses: ./.github/workflows/unit-tests.yml
+
+  integration-tests:
+    if: github.event.release.prerelease == false
+    uses: ./.github/workflows/integration-tests.yml
+
+  security:
+    if: github.event.release.prerelease == false
+    uses: ./.github/workflows/security.yml
+
+  build:
+    if: github.event.release.prerelease == false
+    needs: [unit-tests, integration-tests, security]
+    uses: ./.github/workflows/build.yml
+
   publish:
+    if: github.event.release.prerelease == false
+    needs: [unit-tests, integration-tests, security, build]
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     environment:
       name: pypi
       url: https://pypi.org/p/pybob-k8s
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/download-artifact@v4
         with:
-          version: "0.13.10"
-      - run: uv build
-      - run: uv run twine check dist/*
+          name: python-distributions
+          path: dist
+      - name: Verify release artifact matches the published tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          version = tag.removeprefix("v")
+          if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              raise SystemExit(f"Release tag is not a stable SemVer version: {tag}")
+
+          wheels = list(Path("dist").glob(f"pybob_k8s-{version}-*.whl"))
+          sdists = list(Path("dist").glob(f"pybob_k8s-{version}.tar.gz"))
+          if len(wheels) != 1 or len(sdists) != 1:
+              raise SystemExit(
+                  f"Expected exactly one wheel and sdist for {version}; "
+                  f"found {len(wheels)} wheel(s), {len(sdists)} sdist(s)"
+              )
+
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              metadata = next(
+                  name for name in wheel.namelist() if name.endswith(".dist-info/METADATA")
+              )
+              wheel_metadata = wheel.read(metadata).decode()
+          with tarfile.open(sdists[0], "r:gz") as sdist:
+              metadata = next(
+                  member for member in sdist.getmembers()
+                  if member.name.endswith("/PKG-INFO")
+              )
+              stream = sdist.extractfile(metadata)
+              if stream is None:
+                  raise SystemExit("Unable to read source distribution metadata")
+              sdist_metadata = stream.read().decode()
+
+          for artifact_metadata in (wheel_metadata, sdist_metadata):
+              if f"Name: pybob-k8s\n" not in artifact_metadata:
+                  raise SystemExit("Artifact metadata does not identify pybob-k8s")
+              if f"Version: {version}\n" not in artifact_metadata:
+                  raise SystemExit(f"Artifact metadata does not match release tag {tag}")
+          PY
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          packages-dir: dist/
           attestations: true
