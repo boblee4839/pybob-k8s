@@ -30,5 +30,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           version: "0.13.10"
+      - name: Refresh release lock metadata without network access
+        if: inputs.ref != ''
+        run: uv lock --offline
       - run: uv sync --locked
       - run: uv run pytest -m integration --timeout=300

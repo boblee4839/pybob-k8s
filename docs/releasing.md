@@ -18,12 +18,17 @@ Use **Actions → Publish PyPI → Run workflow** and enter `v1.0.1` to publish 
 already-created release after the PyPI Trusted Publisher is configured. The
 same checks run before approval and upload.
 
+Release-tag verification refreshes lock metadata offline before the locked
+dependency install. This handles older tags whose `uv.lock` records a previous
+project version while preserving their pinned dependency versions; normal
+branch and pull-request CI still fails when the committed lockfile is stale.
+
 ## One-time GitHub and PyPI setup
 
 1. In GitHub **Settings → Environments**, create an environment named `pypi`.
-   Add required reviewers (preferably at least one reviewer other than the
-   person dispatching a release), enable prevention of self-review if available,
-   and restrict deployment branches/tags to the release tag pattern `v*`.
+   Restrict deployments to stable release tags (`v*`) and the default branch
+   used for manual dispatch. Required reviewers are optional; a solo maintainer
+   can keep no reviewers and rely on the tag validation and mandatory gates.
    Do not add a PyPI password or API-token secret.
 2. In PyPI account settings, add a **Trusted Publisher** for:
    - Owner: `boblee4839`
