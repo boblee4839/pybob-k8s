@@ -27,7 +27,7 @@ jobs:
         with:
           cluster_name: pybob-k8s
           node_image: kindest/node:v1.31.4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           version: "0.13.10"
       - name: Refresh release lock metadata without network access
