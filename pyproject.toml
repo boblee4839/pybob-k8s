@@ -1,0 +1,124 @@
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[project]
+name = "pybob-k8s"
+version = "0.1.0"
+description = "Modern lightweight Python client for Kubernetes"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+license = "Apache-2.0"
+authors = [
+  { name = "Eldarion, Inc.", email = "development@eldarion.com" },
+  { name = "Henning Jacobs", email = "henning@jacobs1.de" },
+  { name = "The pybob-k8s maintainers" },
+]
+maintainers = [{ name = "Bob Lee", email = "boblee4839@users.noreply.github.com" }]
+keywords = ["kubernetes", "k8s", "cloud-native", "sdk", "devops"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Typing :: Typed",
+]
+dependencies = [
+  "PyYAML>=6.0.2,<7",
+  "requests>=2.32,<3",
+]
+
+[project.optional-dependencies]
+gcp = ["google-auth>=2.40,<3", "jsonpath-ng>=1.7,<2"]
+oidc = ["requests-oauthlib>=2.0,<3"]
+
+[dependency-groups]
+dev = [
+  "bandit[toml]>=1.8,<2",
+  "build>=1.3,<2",
+  "cyclonedx-bom>=7,<8",
+  "mypy>=1.18,<2",
+  "pip-audit>=2.9,<3",
+  "pre-commit>=4.3,<5",
+  "pytest>=9.0.3,<10",
+  "pytest-cov>=7,<8",
+  "pytest-mock>=3.15,<4",
+  "pytest-timeout>=2.4,<3",
+  "responses>=0.25,<1",
+  "ruff>=0.14,<1",
+  "twine>=6.2,<7",
+  "types-PyYAML>=6.0,<7",
+  "types-requests>=2.32,<3",
+]
+
+[project.urls]
+Homepage = "https://github.com/boblee4839/pybob-k8s"
+Documentation = "https://github.com/boblee4839/pybob-k8s#readme"
+Repository = "https://github.com/boblee4839/pybob-k8s"
+Issues = "https://github.com/boblee4839/pybob-k8s/issues"
+Changelog = "https://github.com/boblee4839/pybob-k8s/blob/master/CHANGELOG.md"
+
+[tool.uv_build]
+module-name = "pybob_k8s"
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+markers = [
+  "unit: isolated unit tests",
+  "integration: tests requiring a Kubernetes API server",
+]
+testpaths = ["tests/unit", "tests/upstream"]
+
+[tool.coverage.run]
+source = ["pybob_k8s"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105"]
+"examples/**/*.py" = ["S106"]
+"tests/upstream/**/*.py" = ["S105", "S603", "S324", "S306", "B017"]
+"src/pybob_k8s/objects.py" = ["S101", "RUF013"]
+"src/pybob_k8s/query.py" = ["S101", "RUF013"]
+"src/pybob_k8s/http.py" = ["RUF005"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+check_untyped_defs = true
+ignore_missing_imports = true
+packages = ["pybob_k8s"]
+
+[[tool.mypy.overrides]]
+module = [
+  "pybob_k8s.config",
+  "pybob_k8s.http",
+  "pybob_k8s.mixins",
+  "pybob_k8s.objects",
+  "pybob_k8s.query",
+]
+ignore_errors = true
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
+version_variables = ["src/pybob_k8s/__init__.py:__version__"]
+build_command = "uv build"
+commit_parser = "conventional"
+changelog_file = "CHANGELOG.md"
+major_on_zero = true

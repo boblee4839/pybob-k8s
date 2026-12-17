@@ -1,0 +1,17 @@
+name: Documentation
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: test -f README.md
+      - run: find docs -name '*.md' -print0 | sort -z | xargs -0 -n1 test -s

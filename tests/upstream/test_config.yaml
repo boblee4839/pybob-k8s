@@ -1,0 +1,20 @@
+# TODO: Replace with a more realistic example
+clusters:
+    - name: thecluster
+      cluster:
+            certificate-authority-data: ZHVtbXk=
+users:
+    - name: admin
+      user:
+        client-certificate-data: ZHVtbXk=
+        client-key-data: ZHVtbXk=
+contexts:
+    - name: thename
+      context:
+        cluster: thecluster
+        user: admin
+    - name: second
+      context: secondcontext
+    - name: context_with_namespace
+      context:
+        namespace: foospace

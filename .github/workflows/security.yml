@@ -1,0 +1,21 @@
+name: Security
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.10"
+      - run: uv sync --locked
+      - run: uv run bandit -r src
+      - run: uv run pip-audit

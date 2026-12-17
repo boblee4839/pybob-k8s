@@ -1,0 +1,22 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.10"
+      - run: uv sync --locked
+      - run: uv run pip install python-semantic-release
+      - run: uv run semantic-release version
+      - run: uv run semantic-release publish
