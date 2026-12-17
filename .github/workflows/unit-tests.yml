@@ -32,7 +32,7 @@ jobs:
       - name: Refresh release lock metadata without network access
         if: inputs.ref != ''
         run: uv lock --offline
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked --python ${{ matrix.python-version }}
