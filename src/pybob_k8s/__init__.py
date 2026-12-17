@@ -5,7 +5,7 @@ This package is derived from pykube-ng and retains its Apache-2.0 licensing
 and upstream attribution.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 from .config import KubeConfig
 from .exceptions import (

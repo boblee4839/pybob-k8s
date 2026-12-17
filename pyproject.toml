@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "pybob-k8s"
-version = "1.0.0"
+version = "1.0.1"
 description = "Modern lightweight Python client for Kubernetes"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
