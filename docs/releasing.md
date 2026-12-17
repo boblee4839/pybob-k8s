@@ -6,12 +6,17 @@ build validation. It uses the repository-provided `GITHUB_TOKEN` (exposed to
 python-semantic-release as `GH_TOKEN`) to create the GitHub release; no personal
 access token is required.
 
-Publishing is a separate workflow triggered only when a stable GitHub Release
-is published. Before upload it reruns the release gates, builds and validates
-wheel and source distribution artifacts, then downloads and publishes those
-same artifacts. Publication requires approval through the protected `pypi`
-environment and uses OIDC Trusted Publishing; no API token is stored in GitHub.
-Prereleases do not publish.
+Publishing is a separate workflow triggered when a stable GitHub Release is
+published. It reruns the release gates against the exact release tag, builds
+and validates wheel and source distribution artifacts, then downloads and
+publishes those same artifacts. Publication requires approval through the
+protected `pypi` environment and uses OIDC Trusted Publishing; no API token is
+stored in GitHub. Prereleases do not publish.
+
+The workflow also supports manual dispatch with an existing stable release tag.
+Use **Actions → Publish PyPI → Run workflow** and enter `v1.0.1` to publish the
+already-created release after the PyPI Trusted Publisher is configured. The
+same checks run before approval and upload.
 
 ## One-time GitHub and PyPI setup
 
@@ -30,10 +35,12 @@ Prereleases do not publish.
    first upload.
 4. Ensure Actions are enabled and the repository allows OIDC token issuance.
    The workflow grants `id-token: write` only to its publish job.
-5. Dispatch the protected release workflow only after approving the version
-   change. Once its GitHub Release is published, the PyPI workflow starts,
-   reruns every mandatory gate, and waits for approval at the `pypi`
-   environment before upload.
+5. Dispatch the protected Release workflow only after approving the version
+   change. When semantic-release creates a new stable GitHub Release, the PyPI
+   workflow starts automatically, reruns the mandatory gates, and waits for
+   approval at the `pypi` environment before upload. If the Release workflow
+   reports that there is no new version, manually dispatch **Publish PyPI**
+   with an existing stable release tag to publish that release.
 
 For TestPyPI, create a separate `testpypi` GitHub environment and configure a
 separate TestPyPI trusted publisher. Never reuse production publisher settings.

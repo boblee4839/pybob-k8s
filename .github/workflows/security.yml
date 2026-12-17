@@ -2,6 +2,11 @@ name: Security
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: Git ref to scan
+        required: false
+        type: string
   push:
     branches: [master]
   pull_request:
@@ -14,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: astral-sh/setup-uv@v5
         with:
           version: "0.13.10"

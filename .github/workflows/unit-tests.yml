@@ -2,6 +2,11 @@ name: Unit tests
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: Git ref to test
+        required: false
+        type: string
   push:
     branches: [master]
   pull_request:
@@ -19,6 +24,8 @@ jobs:
         python-version: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: astral-sh/setup-uv@v5
         with:
           version: "0.13.10"

@@ -3,30 +3,54 @@ name: Publish PyPI
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing stable GitHub release tag to publish, e.g. v1.0.1
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   unit-tests:
-    if: github.event.release.prerelease == false
+    if: >-
+      (github.event_name == 'release' && github.event.release.prerelease == false) ||
+      github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/unit-tests.yml
+    with:
+      ref: ${{ github.event.release.tag_name || inputs.release_tag }}
 
   integration-tests:
-    if: github.event.release.prerelease == false
+    if: >-
+      (github.event_name == 'release' && github.event.release.prerelease == false) ||
+      github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/integration-tests.yml
+    with:
+      ref: ${{ github.event.release.tag_name || inputs.release_tag }}
 
   security:
-    if: github.event.release.prerelease == false
+    if: >-
+      (github.event_name == 'release' && github.event.release.prerelease == false) ||
+      github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/security.yml
+    with:
+      ref: ${{ github.event.release.tag_name || inputs.release_tag }}
 
   build:
-    if: github.event.release.prerelease == false
+    if: >-
+      (github.event_name == 'release' && github.event.release.prerelease == false) ||
+      github.event_name == 'workflow_dispatch'
     needs: [unit-tests, integration-tests, security]
     uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.event.release.tag_name || inputs.release_tag }}
 
   publish:
-    if: github.event.release.prerelease == false
+    if: >-
+      (github.event_name == 'release' && github.event.release.prerelease == false) ||
+      github.event_name == 'workflow_dispatch'
     needs: [unit-tests, integration-tests, security, build]
     permissions:
       contents: read
@@ -37,13 +61,38 @@ jobs:
       url: https://pypi.org/p/pybob-k8s
     runs-on: ubuntu-latest
     steps:
+      - name: Validate published stable GitHub release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+
+          tag = os.environ["RELEASE_TAG"]
+          result = subprocess.run(
+              [
+                  "gh", "release", "view", tag,
+                  "--repo", os.environ["GITHUB_REPOSITORY"],
+                  "--json", "tagName,isDraft,isPrerelease",
+              ],
+              check=True,
+              capture_output=True,
+              text=True,
+          )
+          release = json.loads(result.stdout)
+          if release["tagName"] != tag or release["isDraft"] or release["isPrerelease"]:
+              raise SystemExit(f"{tag} is not a published stable GitHub release")
+          PY
       - uses: actions/download-artifact@v4
         with:
           name: python-distributions
           path: dist
       - name: Verify release artifact matches the published tag
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
           python - <<'PY'
           import os

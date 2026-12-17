@@ -2,6 +2,11 @@ name: Kubernetes integration
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: Git ref to test
+        required: false
+        type: string
   workflow_dispatch:
   push:
     branches: [master]
@@ -16,6 +21,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: helm/kind-action@v1
         with:
           cluster_name: pybob-k8s
