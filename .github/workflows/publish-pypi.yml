@@ -86,7 +86,7 @@ jobs:
           if release["tagName"] != tag or release["isDraft"] or release["isPrerelease"]:
               raise SystemExit(f"{tag} is not a published stable GitHub release")
           PY
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: python-distributions
           path: dist
