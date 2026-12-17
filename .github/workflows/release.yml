@@ -7,16 +7,31 @@ permissions:
   contents: write
 
 jobs:
+  unit-tests:
+    uses: ./.github/workflows/unit-tests.yml
+
+  integration-tests:
+    uses: ./.github/workflows/integration-tests.yml
+
+  security:
+    uses: ./.github/workflows/security.yml
+
+  build:
+    uses: ./.github/workflows/build.yml
+
   release:
+    needs: [unit-tests, integration-tests, security, build]
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: true
       - uses: astral-sh/setup-uv@v5
         with:
           version: "0.13.10"
       - run: uv sync --locked
-      - run: uv run pip install python-semantic-release
       - run: uv run semantic-release version
       - run: uv run semantic-release publish

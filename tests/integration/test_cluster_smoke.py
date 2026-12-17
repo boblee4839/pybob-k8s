@@ -1,4 +1,3 @@
-import os
 import uuid
 
 import pytest
@@ -14,10 +13,6 @@ def api() -> pybob_k8s.HTTPClient:
     return pybob_k8s.HTTPClient(config)
 
 
-@pytest.mark.skipif(
-    not os.environ.get("KUBECONFIG"),
-    reason="A real Kubernetes API server is required",
-)
 def test_namespace_and_configmap_lifecycle(api: pybob_k8s.HTTPClient) -> None:
     suffix = uuid.uuid4().hex[:8]
     namespace_name = f"pybob-k8s-{suffix}"
