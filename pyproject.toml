@@ -71,7 +71,7 @@ markers = [
   "unit: isolated unit tests",
   "integration: tests requiring a Kubernetes API server",
 ]
-testpaths = ["tests/unit", "tests/upstream"]
+testpaths = ["tests/unit", "tests/upstream", "tests/integration"]
 
 [tool.coverage.run]
 source = ["pybob_k8s"]

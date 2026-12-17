@@ -3,8 +3,8 @@
 Unit tests require no Kubernetes cluster:
 
 ```bash
-uv run pytest -m unit
-uv run pytest --cov=pybob_k8s
+uv run pytest -m "not integration"
+uv run pytest -m "not integration" --cov=pybob_k8s
 ```
 
 Integration tests use an isolated kind cluster:
